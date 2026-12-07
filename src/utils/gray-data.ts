@@ -595,8 +595,8 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'threads.get_id': '**`threads.get_id() -> i64`** — Get the current thread\'s ID. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.is_alive': '**`threads.is_alive(t Thread) -> bool`** — True while the thread\'s body has not returned. Not valid after detach or join. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.join': '**`threads.join(t Thread)`** — Wait for a thread to finish. Frees the underlying handle. Unsafe: requires an unsafe block or an unsafe function.',
-  'threads.spawn': '**`threads.spawn(fn func()) -> Thread`** — Spawn a new thread running fn. To pass an i64 argument to fn, use spawn_arg. Unsafe: requires an unsafe block or an unsafe function.',
-  'threads.spawn_arg': '**`threads.spawn_arg(fn func(i64), arg i64) -> Thread`** — Spawn a new thread running fn, passing arg to it as its single i64 parameter. Unsafe: requires an unsafe block or an unsafe function.',
+  'threads.spawn': '**`threads.spawn(fn func()) -> Thread`** — Spawn a new thread running fn. To pass an argument to fn, use spawn_arg. Unsafe: requires an unsafe block or an unsafe function.',
+  'threads.spawn_arg': '**`threads.spawn_arg(fn func(T), arg T) -> Thread`** — Spawn a new thread running fn, passing a copy of arg to it as its single parameter. T is the type of arg and must be the parameter type of fn exactly; it may not hold a pointer or a function value. Strings, arrays and maps in arg are copied into the new thread. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.thread_count': '**`threads.thread_count() -> i64`** — Number of live threads spawned through this module. Excludes the main thread and non-Grayscale threads. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.yield': '**`threads.yield()`** — Hint the scheduler to run another runnable thread. Unsafe: requires an unsafe block or an unsafe function.',
   // @time
