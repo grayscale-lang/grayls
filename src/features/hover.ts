@@ -22,7 +22,6 @@ import {
   compositeTypeAt,
   resolveSymbolAt,
   scanSymbols,
-  wildcardAt,
   GraySymbol,
 } from '../utils/symbols';
 import { findUsedName } from '../utils/using';
@@ -190,14 +189,6 @@ export function provideHover(
     }
 
     // 2. Wildcard type `?` / type parameter `<?>`
-    const wildcard = wildcardAt(text, params.position);
-    if (wildcard && DOCS[wildcard]) {
-      return {
-        contents: { kind: MarkupKind.Markdown, value: DOCS[wildcard] },
-      };
-    }
-
-    // 3. Attribute: #doc, #json, #flags, #strict, #discard
     const attr = attributeAt(text, params.position);
     if (attr && DOCS[attr]) {
       return {

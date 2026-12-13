@@ -908,20 +908,6 @@ export function moduleWordAt(
  */
 
 
-export function wildcardAt(text: string, position: Position): string | null {
-  const lines = text.split('\n');
-  if (position.line >= lines.length) return null;
-  const line = lines[position.line];
-  const ch = position.character;
-
-  // The cursor may sit on either side of the character it refers to.
-  for (const i of [ch, ch - 1]) {
-    if (i < 0 || i >= line.length || line[i] !== '?') continue;
-    if (line[i - 1] === '<' && line[i + 1] === '>') return '<?>';
-    return '?';
-  }
-  return null;
-}
 export function compositeTypeAt(text: string, position: Position): string | null {
   const lines = text.split('\n');
   if (position.line >= lines.length) return null;

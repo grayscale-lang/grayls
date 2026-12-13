@@ -13,7 +13,7 @@ A Language Server Protocol (LSP) implementation for the [Grayscale programming l
 - **Document symbols / workspace symbols** — outline and workspace symbol search
 - **Formatting** — `textDocument/formatting` backed by `gray fmt`
 - **Signature help** — parameter signatures for user-defined functions
-- **Inlay hints** — parameter hints, EOL diagnostic hints, and `#test` status hints
+- **Inlay hints** — parameter hints
 - **Semantic tokens** — lexical + symbol-aware semantic highlighting
 - **Code actions** — quick fixes such as adding missing stdlib imports
 - **Document highlight / folding / selection range** — standard editor navigation UX
