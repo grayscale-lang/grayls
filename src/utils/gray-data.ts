@@ -116,6 +116,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'arrays.split_every': '**`arrays.split_every(arr [T], size i64) -> [[T]]`** — Splits arr into sub-arrays of at most size elements each. The last chunk may be smaller.',
   'arrays.swap': '**`arrays.swap(&arr [T], i i64, j i64)`** — Swaps the elements at indices i and j in place. Panics if either index is out of bounds.',
   // @atomic
+  'atomic.SpinLock': '**`atomic.SpinLock`** — A spin lock. It has no members; printing one gives SpinLock{0x...}, or SpinLock{nil} when it was never created or was destroyed.',
   'atomic.add': '**`atomic.add(ptr ^i64, val i64) -> i64`** — Atomic add. Returns the previous value.',
   'atomic.and': '**`atomic.and(ptr ^i64, val i64) -> i64`** — Atomic bitwise AND. Returns the previous value.',
   'atomic.cas': '**`atomic.cas(ptr ^i64, expected i64, desired i64) -> bool`** — Compare-and-swap. Returns true if the swap succeeded.',
@@ -185,6 +186,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'binary.encode_u64_le': '**`binary.encode_u64_le(val u64) -> [u8]`** — Encodes an unsigned 64-bit integer as an 8-byte little-endian array.',
   'binary.encode_u8': '**`binary.encode_u8(val u8) -> [u8]`** — Encodes an unsigned 8-bit integer as a 1-byte array.',
   // @channels
+  'channels.Channel': '**`channels.Channel`** — A bounded channel. capacity is the buffer size, count the values waiting and is_closed whether close() was called. Members are read-only.\n\nMembers: `capacity i64`, `count i64`, `is_closed bool`',
   'channels.close': '**`channels.close(ch Channel)`** — Close a channel.',
   'channels.open': '**`channels.open(capacity i64) -> Channel`** — Create a buffered channel with the given capacity. A capacity below 1 is a runtime panic.',
   'channels.receive': '**`channels.receive(ch Channel) -> i64`** — Receive a value from a channel. Blocks if the channel is empty.',
@@ -276,7 +278,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'http.post': '**`http.post(url string, body string, headers map[string:string] = {:}) -> (HttpResponse, Error)`** — Sends an HTTP POST request to url with the given body and optional custom headers (omit headers to send none). Sends form-urlencoded as the Content-Type unless headers names one; Host, Content-Length and Connection in headers are not sent. Always use destructuring (`mut resp, err = ...` or `mut resp, _ = ...`) — single-variable assignment is a compile error.',
   'http.put': '**`http.put(url string, body string, headers map[string:string] = {:}) -> (HttpResponse, Error)`** — Sends an HTTP PUT request to url with the given body and optional custom headers (omit headers to send none). Sends form-urlencoded as the Content-Type unless headers names one; Host, Content-Length and Connection in headers are not sent. Always use destructuring (`mut resp, err = ...` or `mut resp, _ = ...`) — single-variable assignment is a compile error.',
   // @io
-  'io.FileInfo': '**`io.FileInfo`** — The metadata returned by stat: size in bytes, permission bits, modification time in seconds since the Unix epoch, and the entry type. FileInfo is reserved as a type name while io is imported.\n\nMembers: `size i64`, `mode i64`, `mod_time i64`, `is_dir bool`, `is_file bool`, `is_symlink bool`',
+  'io.FileInfo': '**`io.FileInfo`** — The metadata returned by stat: size in bytes, permission bits, modification time in seconds since the Unix epoch, and the entry type. FileInfo is reserved as a type name while io is imported. Members are read-only.\n\nMembers: `size i64`, `mode i64`, `mod_time i64`, `is_dir bool`, `is_file bool`, `is_symlink bool`',
   'io.O_RDONLY': '**`io.O_RDONLY`** = `0` — The read-only open mode, an OpenFlag. Also reachable as OpenFlag.O_RDONLY.',
   'io.O_RDWR': '**`io.O_RDWR`** = `2` — The read-write open mode, an OpenFlag. Also reachable as OpenFlag.O_RDWR.',
   'io.O_WRONLY': '**`io.O_WRONLY`** = `1` — The write-only open mode, an OpenFlag. Also reachable as OpenFlag.O_WRONLY.',
@@ -397,6 +399,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'math.tanh': '**`math.tanh(n f64) -> f64`** — Returns the hyperbolic tangent of n.',
   'math.trunc': '**`math.trunc(n f64) -> f64`** — Truncates n toward zero, returned as f64.',
   // @mem
+  'mem.Arena': '**`mem.Arena`** — A memory arena. size is the initial block size given to mem.arena(), used the bytes allocated, and is_destroyed whether destroy() was called. Members are read-only; a destroyed arena reads 0, 0 and true.\n\nMembers: `size i64`, `used i64`, `is_destroyed bool`',
   'mem.alloc': '**`mem.alloc(a Arena, value T) -> ^T`** — Allocate a value on the given arena and return a pointer to it. Works with primitives, strings, and arrays. Unsafe: requires an unsafe block or an unsafe function.',
   'mem.arena': '**`mem.arena(size i64) -> Arena`** — Create a new arena with the given initial block size in bytes. Unsafe: requires an unsafe block or an unsafe function.',
   'mem.destroy': '**`mem.destroy(a Arena)`** — Destroy an arena and free all its memory. Unsafe: requires an unsafe block or an unsafe function.',
@@ -407,6 +410,8 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'mem.usage': '**`mem.usage(a Arena) -> i64`** — Return the number of bytes currently used in the arena. Unsafe: requires an unsafe block or an unsafe function.',
   'mem.zero': '**`mem.zero(ptr ^T, n i64)`** — Zero n bytes starting at ptr. Unsafe: requires an unsafe block or an unsafe function.',
   // @net
+  'net.Listener': '**`net.Listener`** — A listening TCP socket. host and port are the bound address, so port gives the number chosen when listening on port 0. A closed listener reads "", 0 and false. Members are read-only.\n\nMembers: `host string`, `port i64`, `is_open bool`',
+  'net.Socket': '**`net.Socket`** — A TCP connection. remote_host and remote_port are the peer address; a closed socket reads "", 0 and false. Members are read-only.\n\nMembers: `remote_host string`, `remote_port i64`, `is_open bool`',
   'net.accept': '**`net.accept(listener Listener) -> (Socket, Error)`** — Blocks until an incoming connection arrives on listener, then returns a socket for it. Always use destructuring (`mut v, err = ...` or `mut v, _ = ...`) — single-variable assignment is a compile error.',
   'net.close': '**`net.close(sock Socket)`** — Closes a socket or listener, and every copy of the handle with it. A call blocked on it returns a Closed Error, as does any later send, receive, receive_line or accept; closing it again does nothing. No return value.',
   'net.connect': '**`net.connect(host string, port i64) -> (Socket, Error)`** — Opens a TCP connection to host on port, which must be 1 to 65535; any other port returns an InvalidInput Error. Always use destructuring (`mut v, err = ...` or `mut v, _ = ...`) — single-variable assignment is a compile error.',
@@ -417,7 +422,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'net.send': '**`net.send(sock Socket, data string) -> (i64, Error)`** — Sends all of data over sock and returns the number of bytes written, which is `len(data)` on success. On failure it returns the bytes written so far and an Error. Always use destructuring (`mut v, err = ...` or `mut v, _ = ...`) — single-variable assignment is a compile error.',
   'net.set_timeout': '**`net.set_timeout(sock Socket, ms i64)`** — Sets the send and receive timeout on sock in milliseconds. No return value.',
   // @os
-  'os.ExecResult': '**`os.ExecResult`** — The result returned by exec: the process\'s exit code, the standard output and standard error it produced, and the signal that terminated it (0 when it exited normally, and always 0 on Windows). ExecResult is reserved as a type name while os is imported.\n\nMembers: `exit_code i64`, `stdout string`, `stderr string`, `signal i64`',
+  'os.ExecResult': '**`os.ExecResult`** — The result returned by exec: the process\'s exit code, the standard output and standard error it produced, and the signal that terminated it (0 when it exited normally, and always 0 on Windows). ExecResult is reserved as a type name while os is imported. Members are read-only.\n\nMembers: `exit_code i64`, `stdout string`, `stderr string`, `signal i64`',
   'os.LINUX': '**`os.LINUX`** = `1` — The Linux platform, a Platform. Also reachable as Platform.LINUX.',
   'os.MAC_OS': '**`os.MAC_OS`** = `0` — The macOS platform, a Platform. Also reachable as Platform.MAC_OS.',
   'os.OTHER': '**`os.OTHER`** = `3` — Any platform other than macOS, Linux, or Windows, a Platform. Also reachable as Platform.OTHER.',
@@ -495,7 +500,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   // @server
   'server.HttpRequest': '**`server.HttpRequest`** — The request object passed to every handler function. path, query and params are percent-decoded.\n\nMembers: `method string`, `path string`, `body string`, `query map[string:string]`, `headers map[string:string]`, `params map[string:string]`',
   'server.HttpResponse': '**`server.HttpResponse`** — The response object returned by handler functions. It is the same type the http module returns, so a handler can return an http.get() response unchanged. Build one with server.text(), server.json(), server.html(), or server.redirect(); the content type is the "Content-Type" entry in headers. Every header is sent with the response.\n\nMembers: `status i64`, `body string`, `headers map[string:string]`',
-  'server.Router': '**`server.Router`** — The router object returned by add_router(). Pass it to add_route(), cors(), use(), and listen(). Its internal fields are not user-accessible.',
+  'server.Router': '**`server.Router`** — The router object returned by add_router(). Pass it to add_route(), cors(), use(), and listen(). Its members are read-only; cors_origin is "" when CORS is off.\n\nMembers: `route_count i64`, `middleware_count i64`, `cors_origin string`',
   'server.add_middleware': '**`server.add_middleware(router Router, middleware func(^HttpRequest, ^HttpResponse))`** — Registers a middleware function on the router. Middleware runs after the handler, in the order registered, and receives pointers to the request and the handler\'s response so it can inspect or modify either before the response is sent. It also runs when no route matches, on the 404 response.',
   'server.add_route': '**`server.add_route(router Router, method string, path string, handler func(HttpRequest) -> HttpResponse)`** — Registers a route on the router. method is an HTTP verb ("GET", "POST", etc.). path may contain :param segments for dynamic matching. handler is a function that takes HttpRequest and returns HttpResponse.',
   'server.add_router': '**`server.add_router() -> Router`** — Creates and returns a new router. Pass the router to add_route(), cors(), use(), and listen().',
@@ -506,6 +511,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'server.redirect': '**`server.redirect(status i64, url string) -> HttpResponse`** — Returns an HttpResponse that redirects to url: an empty body and headers["Location"] set to url. Use 301 for permanent or 302 for temporary redirects.',
   'server.text': '**`server.text(status i64, body string) -> HttpResponse`** — Returns an HttpResponse with the given status code and body, and headers["Content-Type"] set to "text/plain".',
   // @sqlite
+  'sqlite.Database': '**`sqlite.Database`** — A database handle. path is what open() was given and is_open is false once it is closed. Members are read-only.\n\nMembers: `path string`, `is_open bool`',
   'sqlite.close': '**`sqlite.close(db Database)`** — Closes the database connection. No return value.',
   'sqlite.exec': '**`sqlite.exec(db Database, sql string) -> (bool, Error)`** — Executes a SQL statement that does not return rows (CREATE, INSERT, UPDATE, DELETE, etc.). Returns true on success. Always use destructuring — single-variable assignment is a compile error. SQL strings are passed as-is; use exec_params for parameterized queries.',
   'sqlite.exec_params': '**`sqlite.exec_params(db Database, sql string, params [string]) -> (bool, Error)`** — Executes a parameterized SQL statement that does not return rows. Use ? placeholders in the SQL string and pass values in the params array. Prevents SQL injection by binding parameters safely. The SQL must hold a single statement; anything but whitespace, comments or semicolons after it returns an InvalidInput error and runs nothing. The number of params must equal the number of placeholders, or the call returns an InvalidInput error and runs nothing. Always use destructuring — single-variable assignment is a compile error.',
@@ -533,7 +539,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'strconv.to_u64': '**`strconv.to_u64(s string, base i64 = 10) -> (u64, Error)`** — Parses s as an unsigned integer in the given base (2–36). Rejects strings with a leading minus sign. Fallible: the result must be destructured (`mut v, err = ...` or `mut v, _ = ...`) — single-variable assignment is a compile-time error (E3089). On invalid input err is non-nil; with `_`, v is 0.',
   'strconv.unquote': '**`strconv.unquote(s string) -> (string, Error)`** — Removes one layer of surrounding double quotes from s and interprets the same escape sequences the lexer accepts in string literals, including two-digit hex escapes. Fallible: malformed input (unbalanced quotes, a trailing backslash, or an unknown escape) returns an Error, so the result must be destructured. The inverse of quote.',
   // @strings
-  'strings.Builder': '**`strings.Builder`** — A growable byte accumulator for assembling a string from many pieces without the O(n^2) copying of repeated `+=`. Arena-managed like any struct: it goes out of scope with its enclosing arena, with no manual free. The buffer grows by doubling, so N appends totalling M bytes cost amortized O(M). Create one with strings.builder(), append with the builder_append* functions, and finalize once with strings.build(). Must be declared mut; a function that appends to a caller\'s builder takes it as &b Builder.',
+  'strings.Builder': '**`strings.Builder`** — A growable byte accumulator for assembling a string from many pieces without the O(n^2) copying of repeated `+=`. Arena-managed like any struct: it goes out of scope with its enclosing arena, with no manual free. The buffer grows by doubling, so N appends totalling M bytes cost amortized O(M). Create one with strings.builder(), append with the builder_append* functions, and finalize once with strings.build(). Must be declared mut; a function that appends to a caller\'s builder takes it as &b Builder. value holds the text so far; assigning it directly is allowed, with a warning.\n\nMembers: `value string`',
   'strings.append_char': '**`strings.append_char(s string, c char) -> string`** — Returns a new string with c (UTF-8 encoded) added at the end. s is unchanged.',
   'strings.build': '**`strings.build(b Builder) -> string`** — Copies the accumulated bytes into a new string. The builder stays usable afterward; call build again for an updated snapshot.',
   'strings.builder': '**`strings.builder() -> Builder`** — Creates an empty string builder. The buffer grows on demand as content is appended.',
@@ -585,17 +591,19 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'strings.trim_right': '**`strings.trim_right(s string) -> string`** — Returns a copy of s with trailing whitespace removed.',
   'strings.truncate': '**`strings.truncate(s string, max i64, ellipsis string) -> string`** — Returns s unchanged when its byte length is at most max. Otherwise returns the first (max - len(ellipsis)) bytes of s followed by ellipsis, for a total byte length of at most max. The cut snaps back to the start of the character it lands in, so the result is always valid UTF-8. Panics if max is smaller than the byte length of ellipsis.',
   // @sync
+  'sync.Mutex': '**`sync.Mutex`** — A mutual exclusion lock. It has no members; printing one gives Mutex{0x...}, or Mutex{nil} when it was never created or was destroyed.',
   'sync.destroy': '**`sync.destroy(m Mutex)`** — Destroy a mutex and free its resources.',
   'sync.lock': '**`sync.lock(m Mutex)`** — Acquire a mutex. Blocks until the lock is available.',
   'sync.mutex': '**`sync.mutex() -> Mutex`** — Create a new mutex.',
   'sync.try_lock': '**`sync.try_lock(m Mutex) -> bool`** — Try to acquire a mutex without blocking. Returns true if acquired.',
   'sync.unlock': '**`sync.unlock(m Mutex)`** — Release a mutex.',
   // @threads
+  'threads.Thread': '**`threads.Thread`** — A handle to a spawned thread. is_alive is whether it is still running; it is read-only, and false once join() or detach() has taken the handle.\n\nMembers: `is_alive bool`',
   'threads.detach': '**`threads.detach(t Thread)`** — Release ownership; the thread runs independently. After detach the handle must not be joined or queried. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.get_id': '**`threads.get_id() -> i64`** — Get the current thread\'s ID. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.is_alive': '**`threads.is_alive(t Thread) -> bool`** — True while the thread\'s body has not returned. Not valid after detach or join. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.join': '**`threads.join(t Thread)`** — Wait for a thread to finish. Frees the underlying handle. Unsafe: requires an unsafe block or an unsafe function.',
-  'threads.spawn': '**`threads.spawn(fn func()) -> Thread`** — Spawn a new thread running fn. To pass an argument to fn, use spawn_arg. Unsafe: requires an unsafe block or an unsafe function.',
+  'threads.spawn': '**`threads.spawn(fn func()) -> Thread`** — Spawn a new thread running fn. To pass an i64 argument to fn, use spawn_arg. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.spawn_arg': '**`threads.spawn_arg(fn func(T), arg T) -> Thread`** — Spawn a new thread running fn, passing a copy of arg to it as its single parameter. T is the type of arg and must be the parameter type of fn exactly; it may not hold a pointer or a function value. Strings, arrays and maps in arg are copied into the new thread. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.thread_count': '**`threads.thread_count() -> i64`** — Number of live threads spawned through this module. Excludes the main thread and non-Grayscale threads. Unsafe: requires an unsafe block or an unsafe function.',
   'threads.yield': '**`threads.yield()`** — Hint the scheduler to run another runnable thread. Unsafe: requires an unsafe block or an unsafe function.',
@@ -639,6 +647,7 @@ export const MODULE_FUNCTION_DOCS: Record<string, string> = {
   'time.year': '**`time.year(timestamp i64) -> i64`** — Returns the year from a Unix timestamp.',
   // @uuid
   'uuid.NIL_UUID': '**`uuid.NIL_UUID`** = `00000000-0000-0000-0000-000000000000` — The all-zero UUID.',
+  'uuid.UUID': '**`uuid.UUID`** — A UUID. value is its canonical 36-character form and is read-only.\n\nMembers: `value string`',
   'uuid.from_bytes': '**`uuid.from_bytes(bytes [u8]) -> UUID`** — Builds a UUID from 16 raw bytes in big-endian order. The bytes are used verbatim — no version or variant bits are forced. Panics if fewer than 16 bytes are given.',
   'uuid.generate': '**`uuid.generate() -> UUID`** — Generates a random RFC 4122 version 4 UUID as a 36-character lowercase hyphenated value.',
   'uuid.generate_compact': '**`uuid.generate_compact(id UUID) -> string`** — Returns the UUID with its hyphens stripped, as a 32-character hex string.',
@@ -714,7 +723,7 @@ export const DOCS: Record<string, string> = {
   'string': '**`string`** — UTF-8 encoded byte sequence. `len()` returns the byte length; use `char_count()` for the codepoint count.\n\n```gray\nmut s string = "hello"\n```',
   'bool': '**`bool`** — Boolean type. Values: `true` or `false`.',
   'char': '**`char`** — A single Unicode codepoint, held as a 32-bit integer (`int32_t` at the C boundary). `cast(c, i64)` yields the numeric codepoint; `char(n)` converts a codepoint to a `char`.\n\n```gray\nmut letter char = \'A\'\nmut cjk char = char(26085)\n```',
-  'Error': '**`Error`** — Error type returned from functions that can fail. Create with `error("message")`.',
+  'Error': '**`Error`** — Represents an error condition. Members: `code ErrorCode` (classification of the error) and `msg string` (human-facing message; `.message` is an alias). Both can be assigned. Create with `error(code ErrorCode, message string = "")`.\n\n```gray\nmut err = error(.NotFound, "no such file")\nprintln(err.msg)\n```',
   'map': '**`map`** — Unordered key-value collection. The `map` keyword is optional: `[string:i64]` and `map[string:i64]` are identical.\n\n```gray\nmut ages [string:i64] = {"alice": 30}\n```',
   'i8': '**`i8`** — 8-bit signed integer. Range: -128 to 127.',
   'i16': '**`i16`** — 16-bit signed integer. Range: -32,768 to 32,767.',
@@ -728,7 +737,7 @@ export const DOCS: Record<string, string> = {
   'u64': '**`u64`** — 64-bit unsigned integer. Range: 0 to 2^64-1. Overflow-checked at runtime.',
   'u128': '**`u128`** — 128-bit unsigned integer (struct-based). Construct with `u128(value)`.',
   'u256': '**`u256`** — 256-bit unsigned integer (struct-based). Construct with `u256(value)`.',
-  'SourceLocation': '**`SourceLocation`** — Compiler-provided struct returned by `here()`. Fields: `file string`, `line i64`, `column i64`. Always reserved; no import needed.',
+  'SourceLocation': '**`SourceLocation`** — Compiler-provided struct returned by `here()`. Fields: `file string`, `line i64`, `column i64`. Members are read-only. Always reserved; no import needed.',
   'f32': '**`f32`** — 32-bit IEEE 754 single-precision floating-point.',
   'f64': '**`f64`** — 64-bit IEEE 754 double-precision floating-point. The default type of floating-point literals.',
 
