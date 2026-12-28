@@ -9,19 +9,34 @@ import { DiagnosticSeverity } from '../types';
 // Match: error[E3018]: message\n  --> file.gray:42:10
 // or:    warning[W1234]: message\n  --> file.gray:42:10
 const DIAG_PATTERN =
-  /^(error|warning)\[([EW]\d+)\]:\s+(.+)\n\s+-->\s+([^:]+):(\d+):(\d+)/gm;
+  /^(error|warning)\[([EW]\d+)\]:\s+(.+)\r?\n\s+-->\s+(.+?):(\d+):(\d+)/gm;
 
 const SOURCE_FILE = /\.(gray|grayscale)$/;
 const MAIN_DECLARATION = /^[ \t]*do[ \t]+main[ \t]*\(/m;
 const CHECK_TIMEOUT_MS = 10_000;
 
-function parseDiagnostics(output: string, checkedFile: string): Diagnostic[] {
+export function parseDiagnostics(output: string, checkedFile: string, text: string): Diagnostic[] {
   const diags: Diagnostic[] = [];
+  let cause: string | undefined;
+  const lines = text.split('\n');
   let m: RegExpExecArray | null;
   DIAG_PATTERN.lastIndex = 0;
 
   while ((m = DIAG_PATTERN.exec(output)) !== null) {
-    const [, severity, code, message, file, lineStr, colStr] = m;
+    const [, severity, code, raw, file, lineStr, colStr] = m;
+    // The compiler emits the cause in the definition file immediately
+    // before E3058 at the call site. Keep it across the file filter.
+    let message = raw.replace(/\.?gray-lsp-\d+-\d+(?:-module(?:-[a-zA-Z0-9]+)?)?_/g, '');
+    if (code === 'E3058') {
+      const prefix = (lines[Number(lineStr) - 1] ?? '').slice(0, Number(colStr));
+      const call = prefix.match(/([A-Za-z_]\w*\.[A-Za-z_]\w*)\s*\(?\s*$/);
+      if (call) {
+        message = message.replace(/generic function '([^']+)'/, (label, name) =>
+          call[1].endsWith('.' + name) ? "generic function '" + call[1] + "'" : label);
+      }
+      if (cause) message = cause + '\n' + message;
+    }
+    cause = severity === 'error' ? message : undefined;
     // Errors inside imported files belong to those files, not this buffer.
     if (path.basename(file) !== path.basename(checkedFile)) continue;
     if (path.basename(path.dirname(file)) !== path.basename(path.dirname(checkedFile))) continue;
@@ -68,15 +83,15 @@ function moduleSiblings(file: string, text: string): string[] | null {
 }
 
 // Check the buffer together with the rest of its directory module. A copy of
-// the module, holding the buffer, goes in a hidden directory next to the real
+// the module, holding the buffer, goes in a temporary directory next to the real
 // one so relative imports resolve at the same depth.
 function writeModuleCopy(text: string, file: string, siblings: string[], name: string): CheckFiles {
   const parent = path.dirname(path.dirname(file));
-  const copyDir = path.join(parent, `${name}-module`);
+  // A leading dot in a module name makes grayc reject local return types.
+  const copyDir = fs.mkdtempSync(path.join(parent, `${name.slice(1)}-module-`));
   const buffer = path.join(copyDir, path.basename(file));
   const remove = () => fs.rmSync(copyDir, { recursive: true, force: true });
   try {
-    fs.mkdirSync(copyDir, { recursive: true });
     for (const sibling of siblings) {
       fs.copyFileSync(sibling, path.join(copyDir, path.basename(sibling)));
     }
@@ -168,7 +183,7 @@ export function startCheck(
   child.on('close', () => {
     if (isFinished) return;
     finish();
-    done(parseDiagnostics(output, files.buffer));
+    done(parseDiagnostics(output, files.buffer, text));
   });
 
   return () => {
@@ -188,7 +203,7 @@ export function computeDiagnostics(text: string, uri: string): Diagnostic[] {
       encoding: 'utf8',
       timeout: CHECK_TIMEOUT_MS,
     });
-    return parseDiagnostics(`${result.stdout ?? ''}${result.stderr ?? ''}`, files.buffer);
+    return parseDiagnostics(`${result.stdout ?? ''}${result.stderr ?? ''}`, files.buffer, text);
   } finally {
     try { files.remove(); } catch { /* ignore */ }
   }

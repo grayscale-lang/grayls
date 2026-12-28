@@ -128,7 +128,7 @@
 
 ; Builtin types that are identifiers (runtime/stdlib types)
 ((identifier) @type.builtin
-  (#match? @type.builtin "^(Database|Error|ErrorCode|SourceLocation|HttpResponse|HttpRequest|Thread|Mutex|Channel|Arena|SpinLock|Socket|Listener|Router|UUID|OpenFlag|Platform|Builder|FileInfo|ExecResult)$"))
+  (#match? @type.builtin "^(Database|Error|ErrorCode|SourceLocation|HttpResponse|HttpClient|HttpStream|SocketConfig|ListenerConfig|HttpServer|HttpRequest|Thread|Mutex|Channel|Arena|SpinLock|Socket|Listener|Router|UUID|OpenFlag|Platform|Builder|FileInfo|ExecResult)$"))
 
 ; Type annotations - user defined types
 (type (identifier) @type.builtin)
@@ -321,3 +321,24 @@
 
 ; Function type: func(int, int) -> int
 (func_type "func" @type.builtin)
+
+(call_expression
+  function: (member_expression
+    (identifier) @_module
+    property: (identifier) @function.builtin)
+  (#eq? @_module "http")
+  (#match? @function.builtin "^(header_get|header_values|header_add|header_set|get_stream|read|close|request)$"))
+
+(call_expression
+  function: (member_expression
+    (identifier) @_module
+    property: (identifier) @function.builtin)
+  (#eq? @_module "net")
+  (#match? @function.builtin "^(listen_config|resolve_all)$"))
+
+(call_expression
+  function: (member_expression
+    (identifier) @_module
+    property: (identifier) @function.builtin)
+  (#eq? @_module "server")
+  (#match? @function.builtin "^(serve)$"))

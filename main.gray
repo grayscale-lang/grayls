@@ -399,6 +399,7 @@ do struct_tour() {
     println(json.encode(user))
     println(type_of(config))
     println(size_of(Point))
+    println(size_of(1 + 2))
 }
 
 do call_tour() {

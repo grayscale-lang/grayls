@@ -313,12 +313,40 @@
       }
     },
     "member-call": {
-      "match": "\\.([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
-      "captures": {
-        "1": {
-          "name": "entity.name.function.member.gray"
+      "patterns": [
+        {
+          "match": "(?<=\\bhttp)\\.(header_get|header_values|header_add|header_set|get_stream|read|close|request)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "support.function.builtin.gray"
+            }
+          }
+        },
+        {
+          "match": "(?<=\\bnet)\\.(listen_config|resolve_all)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "support.function.builtin.gray"
+            }
+          }
+        },
+        {
+          "match": "(?<=\\bserver)\\.(serve)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "support.function.builtin.gray"
+            }
+          }
+        },
+        {
+          "match": "\\.([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "entity.name.function.member.gray"
+            }
+          }
         }
-      }
+      ]
     },
     "member": {
       "match": "\\.([A-Za-z_][A-Za-z0-9_]*)",
@@ -348,7 +376,7 @@
         },
         {
           "name": "support.type.builtin.gray",
-          "match": "\\b(string|bool|char|func|map|Error|ErrorCode|SourceLocation|Database|Router|Thread|Mutex|Channel|Arena|SpinLock|Socket|Listener|UUID|HttpRequest|HttpResponse|OpenFlag|Platform|Builder|FileInfo|ExecResult)\\b"
+          "match": "\\b(string|bool|char|func|map|Error|ErrorCode|SourceLocation|Database|Router|Thread|Mutex|Channel|Arena|SpinLock|Socket|Listener|UUID|HttpRequest|HttpResponse|HttpClient|HttpStream|SocketConfig|ListenerConfig|HttpServer|OpenFlag|Platform|Builder|FileInfo|ExecResult)\\b"
         }
       ]
     },

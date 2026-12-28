@@ -8,7 +8,7 @@ repository = "https://github.com/grayscale-lang/Grayscale"
 
 [grammars.gray]
 repository = "https://github.com/grayscale-lang/tree-sitter-gray"
-rev = "d2cbb61e2b7d15cdbe30e6d94ae1233c84082324"
+rev = "fb47e89fdc420f055f4e33ed97b745e88fe2fd59"
 
 [language_servers.grayls]
 language = "Grayscale"
